@@ -6,6 +6,8 @@ use App\Mcp\Servers\PromptServer;
 use App\Mcp\Tools\FollowUpQuestionsTool;
 use App\Mcp\Tools\GenerateAppPromptsTool;
 use App\Models\DailyUsage;
+use App\Models\PromptGeneration;
+use App\Models\User;
 use App\Services\MistralService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Mockery\MockInterface;
@@ -105,5 +107,27 @@ class DailyUsageTest extends TestCase
             ->assertJsonCount(1, 'rows')
             ->assertJsonPath('rows.0.count', 4)
             ->assertJsonPath('rows.0.kind', 'prompts');
+    }
+
+    public function test_the_lore_endpoint_lists_recently_active_accounts(): void
+    {
+        config(['services.lore.token' => 'secret']);
+        $generator = User::factory()->create(['name' => 'Ada', 'email' => 'ada@example.test']);
+        PromptGeneration::factory()->for($generator)->create(['created_at' => now()->subHour()]);
+        $mcpUser = User::factory()->create(['name' => 'Bob']);
+        $mcpUser->createToken('cli')->accessToken->forceFill(['last_used_at' => now()])->save();
+        $stale = User::factory()->create(['name' => 'Old']);
+        PromptGeneration::factory()->for($stale)->create(['created_at' => now()->subDays(60)]);
+        User::factory()->create(['name' => 'Idle']);
+
+        $response = $this->withToken('secret')->getJson('/integrations/lore/usage')->assertOk();
+
+        $response->assertJsonCount(2, 'accounts')
+            ->assertJsonPath('accounts.0.name', 'Bob')
+            ->assertJsonPath('accounts.0.mcp', true)
+            ->assertJsonPath('accounts.1.name', 'Ada')
+            ->assertJsonPath('accounts.1.email', 'ada@example.test')
+            ->assertJsonPath('accounts.1.generations', 1)
+            ->assertJsonPath('accounts.1.mcp', false);
     }
 }
