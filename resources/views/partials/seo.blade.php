@@ -36,6 +36,7 @@
             '@id' => $base.'/#website',
             'url' => $base.'/',
             'name' => $siteName,
+            'alternateName' => ['Prompt Tool', 'Prompt a Tool AI prompt generator'],
             'description' => config('seo.description'),
             'inLanguage' => 'en',
         ],
