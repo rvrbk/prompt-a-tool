@@ -67,6 +67,12 @@ const routes = [
     meta: { title: 'myPrompts' }
   },
   {
+    path: '/account/access',
+    name: 'access-tokens',
+    component: () => import('./components/account/AccessTokens.vue'),
+    meta: { title: 'accessTokens' }
+  },
+  {
     path: '/account/prompts/:id(\\d+)',
     name: 'prompt-detail',
     component: () => import('./components/account/PromptDetail.vue'),

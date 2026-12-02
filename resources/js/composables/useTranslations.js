@@ -147,6 +147,27 @@ const translations = {
     myPromptsSaved: 'Saved to My prompts',
     myPromptsView: 'View',
     myPromptsSignInToSave: 'Sign in to save your generated prompts to your account.',
+
+    // MCP access tokens
+    accessTokens: 'MCP access',
+    accessTokensSubtitle: 'Let your AI coding assistant turn app ideas into prompts through the Prompt a Tool MCP server.',
+    accessTokensServer: 'Server address',
+    accessTokensCreate: 'Create a token',
+    accessTokensName: 'Name, for example "Claude Code on my laptop"',
+    accessTokensCreating: 'Creating…',
+    accessTokensNewTitle: 'Copy your token now',
+    accessTokensNewBody: 'It is only shown once. Anyone with this token can use the server as you.',
+    accessTokensCopy: 'Copy',
+    accessTokensCopied: 'Copied',
+    accessTokensDismiss: 'I have saved it',
+    accessTokensConnect: 'Connect Claude Code',
+    accessTokensListTitle: 'Your tokens',
+    accessTokensEmpty: 'No tokens yet.',
+    accessTokensLastUsed: 'Last used',
+    accessTokensNeverUsed: 'Never used',
+    accessTokensRevoke: 'Revoke',
+    accessTokensError: 'Something went wrong. Please try again.',
+    accessTokensLimit: 'Each token can make 20 requests per hour.',
     
     // Form labels
     appIdeaLabel: 'App Idea',

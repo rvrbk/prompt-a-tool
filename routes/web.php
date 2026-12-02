@@ -37,4 +37,4 @@ Route::prefix('auth')->group(function () {
 // SPA routes (keep in sync with resources/js/router.js). Anything else is a real 404.
 Route::get('/{any}', function () {
     return view('app');
-})->where('any', 'about|achievements|account/prompts(/\\d+)?');
+})->where('any', 'about|achievements|account/prompts(/\\d+)?|account/access');

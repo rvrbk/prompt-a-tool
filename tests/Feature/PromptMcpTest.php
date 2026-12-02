@@ -5,11 +5,15 @@ namespace Tests\Feature;
 use App\Mcp\Servers\PromptServer;
 use App\Mcp\Tools\FollowUpQuestionsTool;
 use App\Mcp\Tools\GenerateAppPromptsTool;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class PromptMcpTest extends TestCase
 {
+    use RefreshDatabase;
+
     private function fakeMistral(array $content): void
     {
         config(['services.mistral.url' => 'https://mistral.test/chat']);
@@ -29,11 +33,38 @@ class PromptMcpTest extends TestCase
         parent::tearDown();
     }
 
-    public function test_the_server_lists_its_two_tools_without_a_token(): void
+    public function test_the_server_rejects_requests_without_a_token(): void
     {
         $this->postJson('/mcp/prompts', ['jsonrpc' => '2.0', 'id' => 1, 'method' => 'tools/list'])
+            ->assertUnauthorized();
+    }
+
+    public function test_a_signed_in_browser_session_is_not_enough(): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->postJson('/mcp/prompts', ['jsonrpc' => '2.0', 'id' => 1, 'method' => 'tools/list'])
+            ->assertUnauthorized();
+    }
+
+    public function test_a_token_lists_the_two_tools(): void
+    {
+        $token = User::factory()->create()->createToken('test', ['mcp'])->plainTextToken;
+
+        $this->withToken($token)
+            ->postJson('/mcp/prompts', ['jsonrpc' => '2.0', 'id' => 1, 'method' => 'tools/list'])
             ->assertOk()
             ->assertJsonCount(2, 'result.tools');
+    }
+
+    public function test_a_revoked_token_stops_working(): void
+    {
+        $user = User::factory()->create();
+        $token = $user->createToken('test', ['mcp']);
+        $user->tokens()->delete();
+
+        $this->withToken($token->plainTextToken)
+            ->postJson('/mcp/prompts', ['jsonrpc' => '2.0', 'id' => 1, 'method' => 'tools/list'])
+            ->assertUnauthorized();
     }
 
     public function test_prompts_are_generated_from_an_idea_and_nothing_is_saved(): void
@@ -82,14 +113,15 @@ class PromptMcpTest extends TestCase
             ->assertHasErrors();
     }
 
-    public function test_requests_are_rate_limited_per_client(): void
+    public function test_each_token_is_rate_limited(): void
     {
+        $token = User::factory()->create()->createToken('test', ['mcp'])->plainTextToken;
         $payload = ['jsonrpc' => '2.0', 'id' => 1, 'method' => 'tools/list'];
 
         for ($i = 0; $i < 20; $i++) {
-            $this->postJson('/mcp/prompts', $payload)->assertOk();
+            $this->withToken($token)->postJson('/mcp/prompts', $payload)->assertOk();
         }
 
-        $this->postJson('/mcp/prompts', $payload)->assertStatus(429);
+        $this->withToken($token)->postJson('/mcp/prompts', $payload)->assertStatus(429);
     }
 }
