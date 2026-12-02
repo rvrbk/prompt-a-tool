@@ -260,4 +260,4 @@ curl http://localhost:8000/api/mistral/status
 
 ## License
 
-MIT License
+Released under the [MIT License](LICENSE).
