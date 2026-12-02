@@ -36,7 +36,7 @@ return [
     ],
 
     'lore' => [
-        'token' => env('LORE_TOKEN'),
+        'token' => env('LORE_API_TOKEN'),
     ],
 
     'mistral' => [
