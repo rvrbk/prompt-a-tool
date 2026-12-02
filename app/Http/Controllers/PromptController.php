@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\DailyUsage;
 use App\Models\PromptGeneration;
 use App\Services\MistralService;
 use Illuminate\Http\Request;
@@ -63,6 +64,8 @@ class PromptController extends Controller
             // Call Mistral AI to generate prompts
             $language = $validated['language'] ?? null;
             $mistralResponse = $this->mistralService->generatePrompts($validated, $language);
+
+            DailyUsage::record(DailyUsage::KIND_PROMPTS, DailyUsage::SOURCE_WEB);
 
             // Build the response
             $response = [

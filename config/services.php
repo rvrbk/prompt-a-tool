@@ -35,6 +35,10 @@ return [
         ],
     ],
 
+    'lore' => [
+        'token' => env('LORE_TOKEN'),
+    ],
+
     'mistral' => [
         'key' => env('MISTRAL_API_KEY'),
         'url' => env('MISTRAL_API_URL', 'https://api.mistral.ai/v1/chat/completions'),

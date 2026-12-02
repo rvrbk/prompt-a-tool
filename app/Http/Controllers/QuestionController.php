@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\DailyUsage;
 use App\Services\MistralService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -56,6 +57,8 @@ class QuestionController extends Controller
             // Generate questions using Mistral AI
             $language = $validated['language'] ?? null;
             $questions = $this->mistralService->generateFollowUpQuestions($validated['idea'], $language);
+
+            DailyUsage::record(DailyUsage::KIND_QUESTIONS, DailyUsage::SOURCE_WEB);
 
             return response()->json([
                 'status' => 'success',

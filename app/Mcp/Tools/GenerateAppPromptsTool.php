@@ -2,6 +2,7 @@
 
 namespace App\Mcp\Tools;
 
+use App\Models\DailyUsage;
 use App\Services\MistralService;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Types\Type;
@@ -51,6 +52,8 @@ class GenerateAppPromptsTool extends Tool
 
             return Response::error('Could not generate prompts right now. Try again in a moment.');
         }
+
+        DailyUsage::record(DailyUsage::KIND_PROMPTS, DailyUsage::SOURCE_MCP);
 
         return Response::json([
             'roles' => $result['roles'] ?? [],

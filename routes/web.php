@@ -13,6 +13,9 @@ Route::get('/', function () {
 // Sitemap for search engines
 Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
 
+// Daily AI call counts for the Lore analytics page (bearer token)
+Route::get('/integrations/lore/usage', \App\Http\Controllers\LoreUsageController::class)->middleware('throttle:30,1')->name('integrations.lore.usage');
+
 // Health check
 Route::get('/health', function () {
     return response()->json(['status' => 'healthy']);

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\DailyUsage;
 use App\Services\MistralService;
 use Exception;
 use Illuminate\Http\JsonResponse;
@@ -39,6 +40,8 @@ class IdeaController extends Controller
             return response()->json(['status' => 'error', 'message' => 'Failed to roast the idea: ' . $e->getMessage()], 500);
         }
 
+        DailyUsage::record(DailyUsage::KIND_ROAST, DailyUsage::SOURCE_WEB);
+
         return response()->json(['status' => 'success', 'roast' => $roast]);
     }
 
@@ -62,6 +65,8 @@ class IdeaController extends Controller
 
             return response()->json(['status' => 'error', 'message' => 'Failed to come up with an idea: ' . $e->getMessage()], 500);
         }
+
+        DailyUsage::record(DailyUsage::KIND_SURPRISE, DailyUsage::SOURCE_WEB);
 
         return response()->json(['status' => 'success', 'idea' => $idea]);
     }

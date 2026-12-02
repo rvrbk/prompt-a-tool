@@ -2,6 +2,7 @@
 
 namespace App\Mcp\Tools;
 
+use App\Models\DailyUsage;
 use App\Services\MistralService;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Types\Type;
@@ -36,6 +37,8 @@ class FollowUpQuestionsTool extends Tool
 
             return Response::error('Could not generate questions right now. Try again in a moment.');
         }
+
+        DailyUsage::record(DailyUsage::KIND_QUESTIONS, DailyUsage::SOURCE_MCP);
 
         return Response::json(['questions' => $questions]);
     }
