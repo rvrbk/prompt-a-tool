@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Controllers\ApiTokenController;
 use App\Mcp\Servers\PromptServer;
 use App\Mcp\Tools\FollowUpQuestionsTool;
 use App\Mcp\Tools\GenerateAppPromptsTool;
@@ -118,7 +119,7 @@ class PromptMcpTest extends TestCase
         $token = User::factory()->create()->createToken('test', ['mcp'])->plainTextToken;
         $payload = ['jsonrpc' => '2.0', 'id' => 1, 'method' => 'tools/list'];
 
-        for ($i = 0; $i < 20; $i++) {
+        for ($i = 0; $i < ApiTokenController::REQUESTS_PER_HOUR; $i++) {
             $this->withToken($token)->postJson('/mcp/prompts', $payload)->assertOk();
         }
 

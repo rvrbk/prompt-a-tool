@@ -10,6 +10,7 @@ const { user, loaded } = useAuth()
 
 const tokens = ref([])
 const mcpUrl = ref('')
+const requestsPerHour = ref(0)
 const name = ref('')
 const creating = ref(false)
 const error = ref(false)
@@ -26,6 +27,7 @@ const load = async () => {
     const { data } = await axios.get('/api/account/tokens')
     tokens.value = data.tokens
     mcpUrl.value = data.mcp_url
+    requestsPerHour.value = data.requests_per_hour
   } catch {
     error.value = true
   }
@@ -95,7 +97,7 @@ watch(
             {{ copied === 'url' ? t('accessTokensCopied') : t('accessTokensCopy') }}
           </button>
         </div>
-        <p class="mt-2 text-xs text-gray-500">{{ t('accessTokensLimit') }}</p>
+        <p class="mt-2 text-xs text-gray-500">{{ t('accessTokensLimit').replace(':count', requestsPerHour) }}</p>
       </section>
 
       <section>

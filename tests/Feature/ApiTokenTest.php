@@ -28,6 +28,7 @@ class ApiTokenTest extends TestCase
         $this->actingAs($user)->getJson('/api/account/tokens')
             ->assertOk()
             ->assertJsonPath('mcp_url', url('/mcp/prompts'))
+            ->assertJsonPath('requests_per_hour', 10)
             ->assertJsonPath('tokens.0.name', 'Claude Code')
             ->assertJsonMissingPath('tokens.0.token');
 

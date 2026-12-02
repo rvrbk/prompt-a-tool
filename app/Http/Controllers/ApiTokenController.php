@@ -14,12 +14,18 @@ use Laravel\Sanctum\PersonalAccessToken;
 class ApiTokenController extends Controller
 {
     /**
+     * How many MCP requests one token may make per hour
+     */
+    public const REQUESTS_PER_HOUR = 10;
+
+    /**
      * List the user's tokens and the address of the MCP server
      */
     public function index(Request $request): JsonResponse
     {
         return response()->json([
             'mcp_url' => url('/mcp/prompts'),
+            'requests_per_hour' => self::REQUESTS_PER_HOUR,
             'tokens' => $request->user()->tokens()->latest()->get()->map(fn (PersonalAccessToken $token) => [
                 'id' => $token->id,
                 'name' => $token->name,
